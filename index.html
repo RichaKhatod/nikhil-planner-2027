@@ -851,7 +851,19 @@ function Task({ id, st, toggle, children, p }) {
 function Grow({ id, st, setLine, ph, p }) {
   const rows = (st.lines[id] || []).map((r, i) => [r, i]).filter(([r]) => r && r.t);
   const next = (st.lines[id] || []).length;
-  return /* @__PURE__ */ React.createElement(React.Fragment, null, rows.map(([r, i]) => /* @__PURE__ */ React.createElement("li", { key: i, className: cx("task", r.d && "ok", p && "p-" + p) }, /* @__PURE__ */ React.createElement("input", { className: "ck", type: "checkbox", "aria-label": "Tick " + r.t, checked: !!r.d, onChange: () => setLine(id, i, { d: r.d ? 0 : 1 }) }), /* @__PURE__ */ React.createElement("input", { className: "ln", id: "ln-" + id + "-" + i, "aria-label": "Edit item", value: r.t, onChange: (e) => setLine(id, i, { t: e.target.value }) }))), /* @__PURE__ */ React.createElement("li", { className: cx("task add", p && "p-" + p) }, /* @__PURE__ */ React.createElement("span", { className: "ck", style: { cursor: "default" }, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("input", { className: "ln", id: "ln-" + id + "-new", "aria-label": ph || "Add an item", placeholder: ph || "Add an item", value: "", onChange: (e) => setLine(id, next, { t: e.target.value }) })));
+  const [draft, setDraft] = useState("");
+  const commit = () => {
+    const t = draft.trim();
+    if (!t) return;
+    setLine(id, next, { t });
+    setDraft("");
+  };
+  return /* @__PURE__ */ React.createElement(React.Fragment, null, rows.map(([r, i]) => /* @__PURE__ */ React.createElement("li", { key: i, className: cx("task", r.d && "ok", p && "p-" + p) }, /* @__PURE__ */ React.createElement("input", { className: "ck", type: "checkbox", "aria-label": "Tick " + r.t, checked: !!r.d, onChange: () => setLine(id, i, { d: r.d ? 0 : 1 }) }), /* @__PURE__ */ React.createElement("input", { className: "ln", id: "ln-" + id + "-" + i, "aria-label": "Edit item", value: r.t, onChange: (e) => setLine(id, i, { t: e.target.value }) }))), /* @__PURE__ */ React.createElement("li", { className: cx("task add", p && "p-" + p) }, /* @__PURE__ */ React.createElement("span", { className: "ck", style: { cursor: "default" }, "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("input", { className: "ln", id: "ln-" + id + "-new", "aria-label": ph || "Add an item", placeholder: ph || "Add an item", value: draft, enterKeyHint: "done", onChange: (e) => setDraft(e.target.value), onKeyDown: (e) => {
+    if (e.key === "Enter" && !(e.nativeEvent && e.nativeEvent.isComposing)) {
+      e.preventDefault();
+      commit();
+    }
+  }, onBlur: commit })));
 }
 function Note({ k, st, setNote, ph, h }) {
   return /* @__PURE__ */ React.createElement("textarea", { className: "note", id: "n-" + k, "aria-label": ph || "Notes", placeholder: ph || "", style: h ? { minHeight: h } : null, value: st.notes[k] || "", onChange: (e) => setNote(k, e.target.value) });
